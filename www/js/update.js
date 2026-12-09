@@ -3,14 +3,15 @@
 (function () {
   'use strict';
   const E = window.E, esc = E.esc;
-  const REPO = 'scm4-official/notes-app';
-  const API = 'https://api.github.com/repos/' + REPO + '/releases/latest';
+  // The repo is looked up by its numeric ID, so renaming it on GitHub never breaks updates.
+  const OWNER = 'scm4-official', REPO_ID = 1490119833;
+  const API = 'https://api.github.com/repositories/' + REPO_ID + '/releases/latest';
   const B = window.EVOLVE_BUILD || { code: 0, name: 'dev' };
   E.build = B;
 
-  // Only accept an APK link that points at a download of this repo's own releases.
+  // Only accept an APK download link under our own GitHub account's releases.
   const safeUrl = (u) => {
-    try { const x = new URL(u); return x.protocol === 'https:' && x.hostname === 'github.com' && x.pathname.toLowerCase().indexOf('/' + REPO.toLowerCase() + '/releases/download/') === 0 && /\.apk$/i.test(x.pathname) ? x.href : null; } catch (e) { return null; }
+    try { const x = new URL(u); return x.protocol === 'https:' && x.hostname === 'github.com' && new RegExp('^/' + OWNER + '/[A-Za-z0-9._-]+/releases/download/', 'i').test(x.pathname) && /\.apk$/i.test(x.pathname) ? x.href : null; } catch (e) { return null; }
   };
   const plain = (s, n) => String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 
