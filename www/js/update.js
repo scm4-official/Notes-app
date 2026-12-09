@@ -10,7 +10,7 @@
 
   // Only accept an APK link that points at a download of this repo's own releases.
   const safeUrl = (u) => {
-    try { const x = new URL(u); return x.protocol === 'https:' && x.hostname === 'github.com' && x.pathname.indexOf('/' + REPO + '/releases/download/') === 0 && /\.apk$/i.test(x.pathname) ? x.href : null; } catch (e) { return null; }
+    try { const x = new URL(u); return x.protocol === 'https:' && x.hostname === 'github.com' && x.pathname.toLowerCase().indexOf('/' + REPO.toLowerCase() + '/releases/download/') === 0 && /\.apk$/i.test(x.pathname) ? x.href : null; } catch (e) { return null; }
   };
   const plain = (s, n) => String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
 
