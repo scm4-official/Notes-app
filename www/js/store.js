@@ -221,11 +221,19 @@
     return { app: 'evolve', v: 1, at: new Date().toISOString(), data };
   };
   E.importData = async (obj, mode) => {
-    if (!obj || obj.app !== 'evolve' || !obj.data) throw new Error('This file is not an Evolve backup.');
+    if (!obj || obj.app !== 'evolve' || !obj.data || typeof obj.data !== 'object') throw new Error('This file is not an Evolve backup.');
+    // A backup file is untrusted input. Structured fields (ids, dates, colours, emoji, enums) are written
+    // into HTML by the views, so strip markup characters from them. Free text is escaped at render time.
+    const STRUCT = /^(id|hid|d|date|due|nb|tpl|color|emoji|e|area|repeat)$|Id$/, BAD = /[<>"'&`\\]/g;
+    const clean = (v, k) => (typeof v === 'string' ? (STRUCT.test(k) ? v.replace(BAD, '') : v)
+      : Array.isArray(v) ? v.map((x) => clean(x, k))
+      : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([kk, vv]) => [kk, clean(vv, kk)])) : v);
     E._silent = true;
     if (mode === 'replace') { await DB.wipe(); STORES.forEach((s) => (S[s] = [])); }
     STORES.forEach((s) => {
-      (obj.data[s] || []).forEach((o) => {
+      (Array.isArray(obj.data[s]) ? obj.data[s] : []).forEach((o) => {
+        if (!o || typeof o !== 'object' || typeof o.id !== 'string' || !o.id.replace(BAD, '')) return;
+        o = clean(o, '');
         if (s === 'meta' && o.id === 'state') { const cur = E.st(); o = Object.assign({}, o, { lastExport: cur.lastExport || o.lastExport, pin: cur.pin || o.pin }); }
         const ex = E.get(s, o.id);
         if (!ex || mode === 'replace' || (o.updatedAt || 0) > (ex.updatedAt || 0)) E.save(s, o, true);

@@ -14,6 +14,9 @@ const perms = [
 for (const p of perms) {
   if (!m.includes(p)) m = m.replace('</manifest>', `    <uses-permission android:name="${p}" />\n</manifest>`);
 }
+// Journal data must not be extractable through adb backup or cloud backup.
+m = m.replace('android:allowBackup="true"', 'android:allowBackup="false"');
+if (!m.includes('android:allowBackup="false"')) throw new Error('allowBackup patch did not apply');
 fs.writeFileSync(manifestPath, m);
 
 const drawable = path.join(root, 'res/drawable');
