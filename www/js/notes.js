@@ -19,7 +19,7 @@
   };
   const card = (n) => {
     const nb = E.get('notebooks', n.nb), tg = noteTags(n).slice(0, 3);
-    return '<article class="card note' + (n.color ? ' tinted' : '') + '" style="' + (n.color ? '--nc:' + n.color : '') + '" data-act="openNote" data-id="' + n.id + '"><div class="n-h"><b>' + esc(n.title || 'Untitled') + '</b>' + (n.pinned ? '<span class="pin">' + ic('pin', 15) + '</span>' : '') + '</div><p class="snip">' + esc(E.mdPlain(n.body).slice(0, E.ui.nView === 'grid' ? 110 : 150)) + '</p><div class="n-f"><span class="muted xs">' + (nb ? E.ei(nb.e) + ' ' + esc(nb.name) + ' · ' : '') + E.ago(n.updatedAt) + '</span>' + (tg.length ? '<span class="tags">' + tg.map((x) => '<span class="tag">#' + esc(x) + '</span>').join('') + '</span>' : '') + '</div>' +
+    return '<article class="card note' + (n.color ? ' tinted' : '') + '" style="' + (n.color ? '--nc:' + n.color : '') + '" data-act="openNote" data-id="' + n.id + '"><div class="n-h"><b>' + esc(n.title || 'Untitled') + '</b>' + (n.pinned ? '<span class="n-pin">' + ic('pin', 15) + '</span>' : '') + '</div><p class="snip">' + esc(E.mdPlain(n.body).slice(0, E.ui.nView === 'grid' ? 110 : 150)) + '</p><div class="n-f"><span class="muted xs">' + (nb ? E.ei(nb.e) + ' ' + esc(nb.name) + ' · ' : '') + E.ago(n.updatedAt) + '</span>' + (tg.length ? '<span class="tags">' + tg.map((x) => '<span class="tag">#' + esc(x) + '</span>').join('') + '</span>' : '') + '</div>' +
       (n.deletedAt ? '<div class="row"><button class="btn sm ghost" data-act="nRestore" data-id="' + n.id + '">Restore</button><button class="btn sm danger" data-act="nPurge" data-id="' + n.id + '">Delete forever</button></div>' : '') + '</article>';
   };
   const listHtml = () => {

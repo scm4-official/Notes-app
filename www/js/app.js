@@ -55,7 +55,7 @@
       E.$('#nav').addEventListener('click', (e) => { const b = e.target.closest('[data-tab]'); if (b) { if (b.dataset.tab === E.ui.tab) E.$('#main').scrollTo({ top: 0, behavior: 'smooth' }); else E.go(b.dataset.tab); } });
       E.on('change', () => E.render());
       E.render();
-      E.$('#boot').remove();
+      (E.fx && E.fx.bootOut ? E.fx.bootOut(E.$('#boot')) : E.$('#boot').remove());
       if (!E.st().onboarded && !E.live('journal').length && !E.live('notes').length) E.onboard();
       else if (!E.st().onboarded) E.setSt({ onboarded: true });
       if (E.hasPin()) E.lock();

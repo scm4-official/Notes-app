@@ -13,3 +13,6 @@ Permission to use, copy, modify, and/or distribute this software for any purpose
 THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 Feather (MIT): Copyright (c) 2013-2023 Cole Bemis. Permission is granted, free of charge, to use, copy, modify, merge, publish and distribute the software, subject to this notice being included in all copies.
+
+## GSAP
+`www/js/gsap.min.js` is GSAP 3.15.1 by GreenSock, used under the GSAP Standard "No Charge" License: https://gsap.com/standard-license

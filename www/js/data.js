@@ -22,7 +22,7 @@
     { id: 'environment', e: 'trees', n: 'Environment' }, { id: 'purpose', e: 'compass', n: 'Purpose' },
   ];
 
-  E.COLORS = ['#46b236', '#0984e3', '#6c5ce7', '#00b894', '#e17055', '#e84393', '#f39c12', '#16a085', '#636e72'];
+  E.COLORS = ['#f4b04f', '#f08a5d', '#e8708f', '#9b7bea', '#4f9cf0', '#2fb39a', '#6cbf5a', '#8a8f98'];
   E.NOTE_COLORS = ['', '#ffeaa7', '#fab1a0', '#a29bfe', '#81ecec', '#b8e994', '#fd79a8', '#dfe6e9'];
 
   // ---------- journal templates ----------

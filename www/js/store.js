@@ -71,13 +71,13 @@
 
   // ---------- settings & state ----------
   E.DEFAULTS = {
-    name: '', theme: 'auto', accent: '#46b236', font: 1, weekStart: 1, haptics: true, sound: true, lockAfter: 30, autoUpdate: true,
+    name: '', theme: 'auto', accent: '#f4b04f', font: 1, weekStart: 1, haptics: true, sound: true, lockAfter: 30, autoUpdate: true,
     pomo: { focus: 25, short: 5, long: 15, rounds: 4 },
     rem: { journal: { on: false, t: '21:00' }, morning: { on: false, t: '08:00' }, review: { on: false, t: '18:00' } },
   };
   const merge = (a, b) => { Object.keys(b || {}).forEach((k) => { if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') merge(a[k], b[k]); else a[k] = b[k]; }); return a; };
   E.cfg = JSON.parse(JSON.stringify(E.DEFAULTS));
-  E.loadCfg = () => { const d = S.meta.find((m) => m.id === 'settings'); E.cfg = merge(JSON.parse(JSON.stringify(E.DEFAULTS)), d || {}); E.cfg.id = 'settings'; if (E.cfg.accent === '#6c5ce7') E.cfg.accent = E.DEFAULTS.accent; };
+  E.loadCfg = () => { const d = S.meta.find((m) => m.id === 'settings'); E.cfg = merge(JSON.parse(JSON.stringify(E.DEFAULTS)), d || {}); E.cfg.id = 'settings'; if (E.cfg.accent === '#6c5ce7' || E.cfg.accent === '#46b236') E.cfg.accent = E.DEFAULTS.accent; };
   E.saveCfg = () => { E.cfg.id = 'settings'; E.save('meta', E.cfg); };
   E.st = () => S.meta.find((m) => m.id === 'state') || { id: 'state' };
   E.setSt = (patch) => E.save('meta', Object.assign({}, E.st(), patch, { id: 'state' }));
