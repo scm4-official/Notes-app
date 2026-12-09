@@ -113,7 +113,8 @@
       h += '<div class="sec-h"><h3>Reminders</h3></div><div class="card">' + [['journal', '✍️', 'Daily journal reminder'], ['morning', '🌅', 'Morning planning'], ['review', '🔍', 'Weekly review (Sundays)']].map((k) => '<div class="srow"><span class="si">' + k[1] + '</span><div class="sm-t"><b>' + k[2] + '</b></div><input type="time" class="inp time" data-chg="remT" data-k="' + k[0] + '" value="' + r[k[0]].t + '">' + toggle('rem_' + k[0], r[k[0]].on) + '</div>').join('') + (E.isNative() ? '' : '<p class="muted xs pad">Scheduled reminders are delivered by the Android app.</p>') + '</div>';
       h += '<div class="sec-h"><h3>Your data</h3></div><div class="card">' + row('⬇️', 'Export backup (JSON)', 'Last: ' + (E.st().lastExport ? E.ago(E.st().lastExport) : 'never'), 'sExport') + row('🛡️', 'Encrypted backup', 'Protected with a passphrase', 'sExportEnc') + row('📄', 'Export all as Markdown', 'Journal + notes in one file', 'sExportMd') + row('⬆️', 'Restore from backup', 'Merge or replace', 'sImport') + row('🗑️', 'Trash', 'Deleted notes & entries (30 days)', 'sTrash') + '</div>';
       h += '<div class="sec-h"><h3>More</h3></div><div class="card">' + (S.notes.some((x) => x.sample) || S.journal.some((x) => x.sample) ? row('🧹', 'Remove sample data', '', 'sSampleOff') : row('🧪', 'Load sample data', 'Explore with example entries', 'sSample')) + row('🔥', 'Erase all data', 'Cannot be undone', 'sErase') + '</div>';
-      h += '<p class="muted xs center">Evolve 1.0 · ' + sm.entries + ' entries · ' + sm.notes + ' notes · storage: ' + ({ idb: 'IndexedDB', ls: 'local storage', mem: 'memory only' })[E.DB.mode] + '</p>';
+      if (E.isNative()) h += '<div class="sec-h"><h3>App updates</h3></div><div class="card">' + row('🔄', 'Check for updates', 'Installed: ' + esc(E.build.name), 'sUpdate') + row('📡', 'Check automatically', 'Once a day, one request to GitHub', '', toggle('autoUpd', c.autoUpdate !== false)) + '</div>';
+      h += '<p class="muted xs center">Evolve ' + esc(E.build.name === 'dev' ? '1.0' : E.build.name) + ' · ' + sm.entries + ' entries · ' + sm.notes + ' notes · storage: ' + ({ idb: 'IndexedDB', ls: 'local storage', mem: 'memory only' })[E.DB.mode] + '</p>';
       return h;
     };
     E.page('Settings', body(), {
@@ -124,6 +125,7 @@
           const t = e.target, k = t.dataset.chg; if (!k) return; const r = E.cfg.rem;
           if (k === 'haptics') { E.cfg.haptics = t.checked; E.saveCfg(); }
           else if (k === 'sound') { E.cfg.sound = t.checked; E.saveCfg(); }
+          else if (k === 'autoUpd') { E.cfg.autoUpdate = t.checked; E.saveCfg(); }
           else if (k === 'pin') { if (t.checked) { const p = await E.pinFlow(); if (p) { await E.setPin(p); E.toast('PIN enabled'); } } else { if (await E.confirm('Turn off the app lock?', { ok: 'Turn off' })) { E.clearPin(); E.toast('PIN removed'); } } paint(); }
           else if (k.startsWith('rem_')) { r[k.slice(4)].on = t.checked; E.saveCfg(); E.notify.sync(); if (t.checked && !E.isNative()) E.toast('Reminders work in the Android app'); }
           else if (k === 'remT') { r[t.dataset.k].t = t.value || '20:00'; E.saveCfg(); E.notify.sync(); }

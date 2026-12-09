@@ -61,6 +61,7 @@
       if (E.hasPin()) E.lock();
       document.addEventListener('visibilitychange', () => { if (!document.hidden) { E.render(); const tm = E.timerState(); if (tm.running && tm.endAt <= Date.now()) E.timerInit(); } });
       E.notify.sync();
+      if (E.autoUpdateCheck) E.autoUpdateCheck();
       if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol) && !E.isNative()) navigator.serviceWorker.register('sw.js').catch(() => {});
     } catch (err) {
       console.error(err);

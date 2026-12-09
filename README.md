@@ -39,3 +39,23 @@ Works offline after first load. Limit: scheduled reminders only fire in the APK.
 
 ## Rebuild the single file
 `python3 scripts/build-single.py evolve-single.html`
+
+## Releases and in-app updates
+
+Every push to `main` builds the app. With the three signing secrets set, CI produces a signed release APK and
+publishes it as a GitHub Release (`v1.0.<run number>`), with the APK and certificate SHA-256 in the notes.
+The app's Settings has **Check for updates**, which reads the latest release and opens the APK download in the
+system browser. Android asks you to confirm the install and only accepts an update signed with the same key.
+
+Repository secrets (Settings > Secrets and variables > Actions):
+
+| Name | Value |
+| --- | --- |
+| `EVOLVE_KEYSTORE_B64` | the release keystore, base64 encoded on one line |
+| `EVOLVE_KEYSTORE_PASSWORD` | keystore password (also used for the key) |
+| `EVOLVE_KEY_ALIAS` | `evolve` |
+
+Without the secrets the workflow falls back to a debug APK uploaded as a workflow artifact.
+
+Never commit the keystore. If it is lost, installed copies can no longer be updated; keep a backup.
+

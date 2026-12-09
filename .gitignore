@@ -1,3 +1,9 @@
 node_modules/
 android/
 .DS_Store
+# never commit signing material
+*.jks
+*.keystore
+*.p12
+*.pem
+evolve-signing-secrets.txt

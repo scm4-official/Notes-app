@@ -71,7 +71,7 @@
 
   // ---------- settings & state ----------
   E.DEFAULTS = {
-    name: '', theme: 'auto', accent: '#6c5ce7', font: 1, weekStart: 1, haptics: true, sound: true, lockAfter: 30,
+    name: '', theme: 'auto', accent: '#6c5ce7', font: 1, weekStart: 1, haptics: true, sound: true, lockAfter: 30, autoUpdate: true,
     pomo: { focus: 25, short: 5, long: 15, rounds: 4 },
     rem: { journal: { on: false, t: '21:00' }, morning: { on: false, t: '08:00' }, review: { on: false, t: '18:00' } },
   };
