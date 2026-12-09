@@ -1,0 +1,18 @@
+{
+  "appId": "cc.subhadeep.evolve",
+  "appName": "Evolve",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css",
+      "style": "DEFAULT"
+    },
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_evolve",
+      "iconColor": "#6C5CE7"
+    }
+  }
+}
