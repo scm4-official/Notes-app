@@ -51,14 +51,21 @@
   });
   E.choose = (title, opts, cur) => new Promise((res) => {
     let out;
-    const w = E.sheet('<h3 class="sh-t">' + esc(title) + '</h3><div class="list">' + opts.map((o, i) => '<button class="li' + (o.v === cur ? ' sel' : '') + '" data-i="' + i + '"><span class="li-e">' + (o.e || '') + '</span><span class="li-t">' + esc(o.l) + (o.d ? '<small>' + esc(o.d) + '</small>' : '') + '</span>' + (o.v === cur ? E.ic('check', 18) : '') + '</button>').join('') + '</div>', { onClose: () => res(out) });
+    const w = E.sheet('<h3 class="sh-t">' + esc(title) + '</h3><div class="list">' + opts.map((o, i) => '<button class="li' + (o.v === cur ? ' sel' : '') + '" data-i="' + i + '"><span class="li-e">' + (o.e ? (String(o.e).charAt(0) === '<' ? o.e : E.ei(o.e)) : '') + '</span><span class="li-t">' + esc(o.l) + (o.d ? '<small>' + esc(o.d) + '</small>' : '') + '</span>' + (o.v === cur ? E.ic('check', 18) : '') + '</button>').join('') + '</div>', { onClose: () => res(out) });
     w.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) { out = opts[+b.dataset.i].v; E.closeLayer(); } });
   });
 
+  // icon picker (habits, notebooks)
+  E.pickIcon = (cur) => new Promise((res) => {
+    let out;
+    const w = E.sheet('<h3 class="sh-t">Choose an icon</h3><div class="chips wrap">' + E.ICON_PICKER.map((k) => '<button class="emo' + (k === cur ? ' on' : '') + '" data-k="' + k + '" aria-label="' + k.replace(/-/g, ' ') + '">' + E.ei(k, 22) + '</button>').join('') + '</div>', { onClose: () => res(out) });
+    w.addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (b) { out = b.dataset.k; E.closeLayer(); } });
+  });
+
   // chips helper
-  E.chips = (items, cur, act, extra) => '<div class="chips scroll">' + items.map((i) => '<button class="chip' + (i.v === cur ? ' on' : '') + '" data-act="' + act + '" data-v="' + esc(i.v) + '"' + (extra || '') + '>' + (i.l) + '</button>').join('') + '</div>';
-  E.empty = (emoji, title, text, btn) => '<div class="empty"><div class="em">' + emoji + '</div><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p>' + (btn || '') + '</div>';
-  E.moodBtn = (m, cur, act) => '<button class="mood' + (cur === m.v ? ' on' : '') + '" data-act="' + act + '" data-v="' + m.v + '" aria-label="' + m.n + '"><span>' + m.e + '</span><small>' + m.n + '</small></button>';
+  E.chips = (items, cur, act, extra) => '<div class="chips scroll">' + items.map((i) => '<button class="chip' + (i.v === cur ? ' on' : '') + '" data-act="' + act + '" data-v="' + esc(i.v) + '"' + (extra || '') + '>' + (i.i ? E.ei(i.i) + ' ' : '') + (i.l) + '</button>').join('') + '</div>';
+  E.empty = (emoji, title, text, btn) => '<div class="empty"><div class="em">' + E.ei(emoji, 46) + '</div><h3>' + esc(title) + '</h3><p>' + esc(text) + '</p>' + (btn || '') + '</div>';
+  E.moodBtn = (m, cur, act) => '<button class="mood' + (cur === m.v ? ' on' : '') + '" data-act="' + act + '" data-v="' + m.v + '" aria-label="' + m.n + '"><span>' + E.ei(m.e, 28) + '</span><small>' + m.n + '</small></button>';
   E.undoToast = (msg, fn) => E.toast(msg, { action: 'Undo', onAction: fn, ms: 4200 });
 
   // ---------- speech to text (where the WebView supports it) ----------

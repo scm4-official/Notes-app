@@ -6,13 +6,13 @@
     const v = E.hVal(h, d), tg = h.target || 1, done = v >= tg, cnt = tg > 1, st = E.hStreak(h);
     return '<div class="hrow' + (done ? ' done' : '') + '" style="--hc:' + (h.color || 'var(--accent)') + '">' +
       '<button class="hchk' + (done ? ' on' : '') + '" data-act="hTog" data-id="' + h.id + '" data-d="' + d + '" aria-label="' + (done ? 'Mark not done' : 'Mark done') + ': ' + esc(h.name) + '">' + (done ? ic('check', 20) : cnt ? '<span class="hv">' + v + '</span>' : '') + '</button>' +
-      '<div class="hmain" data-act="hOpen" data-id="' + h.id + '"><div class="hn">' + (h.emoji || '✨') + ' ' + esc(h.name) + '</div><div class="muted sm">' + (st ? '🔥 ' + st + ' · ' : '') + (cnt ? v + ' / ' + tg + ' ' + esc(h.unit || '') : done ? 'Done' : 'Not yet') + '</div></div>' +
+      '<div class="hmain" data-act="hOpen" data-id="' + h.id + '"><div class="hn">' + E.ei(h.emoji || 'sparkles') + ' ' + esc(h.name) + '</div><div class="muted sm">' + (st ? E.ei('flame') + ' ' + st + ' · ' : '') + (cnt ? v + ' / ' + tg + ' ' + esc(h.unit || '') : done ? 'Done' : 'Not yet') + '</div></div>' +
       (cnt ? '<div class="stepper"><button data-act="hStep" data-id="' + h.id + '" data-d="' + d + '" data-n="-1" aria-label="Less">−</button><button data-act="hStep" data-id="' + h.id + '" data-d="' + d + '" data-n="1" aria-label="More">+</button></div>' : '') + '</div>';
   };
   E.taskRow = (t) => {
     const late = t.due && !t.done && t.due < E.today(), g = t.goalId && E.get('goals', t.goalId);
     return '<div class="trow' + (t.done ? ' done' : '') + '"><button class="tchk p' + (t.pri || 0) + (t.done ? ' on' : '') + '" data-act="tTog" data-id="' + t.id + '" aria-label="Toggle task">' + (t.done ? ic('check', 16) : '') + '</button>' +
-      '<div class="tmain" data-act="tEdit" data-id="' + t.id + '"><div class="tt">' + esc(t.title) + '</div><div class="muted sm">' + (t.due ? '<span class="' + (late ? 'late' : '') + '">' + E.rel(t.due) + '</span>' : 'No date') + (t.repeat && t.repeat !== 'none' ? ' · 🔁' : '') + (g ? ' · 🎯 ' + esc(g.title) : '') + '</div></div></div>';
+      '<div class="tmain" data-act="tEdit" data-id="' + t.id + '"><div class="tt">' + esc(t.title) + '</div><div class="muted sm">' + (t.due ? '<span class="' + (late ? 'late' : '') + '">' + E.rel(t.due) + '</span>' : 'No date') + (t.repeat && t.repeat !== 'none' ? ' · ' + E.ei('repeat') : '') + (g ? ' · ' + E.ei('target') + ' ' + esc(g.title) : '') + '</div></div></div>';
   };
 
   E.views.today = {
@@ -25,9 +25,9 @@
       const total = sm.entries + sm.notes;
       if (total >= 5 && (!st.lastExport || Date.now() - st.lastExport > 14 * 864e5)) h += '<div class="banner" data-act="backupNow">' + ic('download', 20) + '<div><b>Back up your journal</b><div class="sm">' + (st.lastExport ? 'Last backup ' + E.ago(st.lastExport) : 'You have never exported a backup') + '. Tap to save one.</div></div></div>';
 
-      h += '<section class="card hero"><div>' + E.chart.ring(dp.pct, 92, 10) + '</div><div class="hero-r"><div class="lv">Level ' + sm.level + ' · ' + sm.lvlName + '</div><div class="xpbar"><i style="width:' + E.clamp(xpPct, 2, 100) + '%"></i></div><div class="muted sm">' + sm.xp + ' / ' + sm.lvlNext + ' XP</div><div class="chips"><span class="chip st">🔥 ' + E.plural(sm.streak, 'day') + '</span><span class="chip st">✅ ' + dp.done + '/' + dp.have + ' today</span></div></div></section>';
+      h += '<section class="card hero"><div>' + E.chart.ring(dp.pct, 92, 10) + '</div><div class="hero-r"><div class="lv">Level ' + sm.level + ' · ' + sm.lvlName + '</div><div class="xpbar"><i style="width:' + E.clamp(xpPct, 2, 100) + '%"></i></div><div class="muted sm">' + sm.xp + ' / ' + sm.lvlNext + ' XP</div><div class="chips"><span class="chip st">' + E.ei('flame') + ' ' + E.plural(sm.streak, 'day') + '</span><span class="chip st">' + E.ei('circle-check') + ' ' + dp.done + '/' + dp.have + ' today</span></div></div></section>';
 
-      h += '<section class="card"><div class="c-h"><h3>How are you feeling?</h3>' + (mood ? '<span class="muted sm">Logged ' + E.moodOf(mood).e + '</span>' : '') + '</div><div class="moods">' + E.MOODS.map((m) => E.moodBtn(m, mood ? Math.round(mood) : 0, 'tMood')).join('') + '</div></section>';
+      h += '<section class="card"><div class="c-h"><h3>How are you feeling?</h3>' + (mood ? '<span class="muted sm">Logged ' + E.ei(E.moodOf(mood).e) + '</span>' : '') + '</div><div class="moods">' + E.MOODS.map((m) => E.moodBtn(m, mood ? Math.round(mood) : 0, 'tMood')).join('') + '</div></section>';
 
       const p = E.promptOfDay(E.ui.pOff);
       h += '<section class="card prompt"><div class="c-h"><span class="chip sm">' + esc(p[0]) + '</span><button class="ib sm" data-act="promptNew" aria-label="Another prompt">' + ic('refresh', 18) + '</button></div><p class="pq">' + esc(p[1]) + '</p><div class="row"><button class="btn" data-act="promptWrite">' + ic('edit', 18) + ' Write about it</button>' + (todays.length ? '<span class="muted sm">' + E.plural(todays.length, 'entry', 'entries') + ' today</span>' : '') + '</div></section>';
@@ -64,7 +64,7 @@
     const h = E.get('habits', el.dataset.id), d = el.dataset.d; if (!h) return;
     const tg = h.target || 1, v = E.hVal(h, d), nv = v >= tg ? 0 : tg;
     E.hSet(h, d, nv); E.vibe(14);
-    if (nv) { const s = E.hStreak(h); if (milestone(s)) E.toast('🔥 ' + s + '-day streak on ' + h.name + '!'); }
+    if (nv) { const s = E.hStreak(h); if (milestone(s)) E.toast(s + '-day streak on ' + h.name + '!'); }
   };
   E.act.hStep = (el) => { const h = E.get('habits', el.dataset.id); if (!h) return; const nv = E.hVal(h, el.dataset.d) + +el.dataset.n; E.hSet(h, el.dataset.d, nv); E.vibe(8); };
   E.act.tTog = (el) => { const t = E.get('tasks', el.dataset.id); if (!t) return; E.completeTask(t, !t.done); E.vibe(14); if (!t.done === false && t.done) { /* completed */ } };

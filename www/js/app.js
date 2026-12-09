@@ -34,7 +34,7 @@
 
   E.act.quick = async () => {
     E.vibe(8);
-    const v = await E.choose('Quick add', [{ v: 'entry', e: '📔', l: 'Journal entry' }, { v: 'thought', e: '⚡', l: 'Quick thought', d: 'Saved to your Inbox' }, { v: 'note', e: '🗒️', l: 'Note from template' }, { v: 'task', e: '☑️', l: 'Task' }, { v: 'habit', e: '✅', l: 'Habit' }, { v: 'goal', e: '🎯', l: 'Goal' }]);
+    const v = await E.choose('Quick add', [{ v: 'entry', e: 'notebook-pen', l: 'Journal entry' }, { v: 'thought', e: 'zap', l: 'Quick thought', d: 'Saved to your Inbox' }, { v: 'note', e: 'sticky-note', l: 'Note from template' }, { v: 'task', e: 'square-check-big', l: 'Task' }, { v: 'habit', e: 'circle-check', l: 'Habit' }, { v: 'goal', e: 'target', l: 'Goal' }]);
     if (!v) return;
     if (v === 'entry') E.openEntry(null);
     else if (v === 'note') E.act.noteNew();

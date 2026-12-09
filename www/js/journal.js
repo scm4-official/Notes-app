@@ -5,7 +5,7 @@
   const snippet = (j) => { const t = E.mdPlain(E.entryText(j)); return t ? esc(t.slice(0, 170)) + (t.length > 170 ? '…' : '') : '<span class="muted">Mood check-in</span>'; };
   const entryCard = (j) => {
     const t = E.JT[j.tpl] || E.JT.free, m = j.mood && E.moodOf(j.mood);
-    return '<article class="card ent" data-act="openEntry" data-id="' + j.id + '"><div class="ent-h"><span class="ent-ic">' + t.icon + '</span><b>' + esc(t.name) + '</b><span class="muted sm">' + E.fmtTime(j.createdAt) + '</span><span class="sp"></span>' + (j.star ? '<span class="star">★</span>' : '') + (m ? '<span class="ent-m">' + m.e + '</span>' : '') + '</div><p class="snip">' + snippet(j) + '</p>' + ((j.tags || []).length ? '<div class="tags">' + j.tags.map((x) => '<span class="tag">#' + esc(x) + '</span>').join('') + '</div>' : '') + '</article>';
+    return '<article class="card ent" data-act="openEntry" data-id="' + j.id + '"><div class="ent-h"><span class="ent-ic">' + E.ei(t.icon) + '</span><b>' + esc(t.name) + '</b><span class="muted sm">' + E.fmtTime(j.createdAt) + '</span><span class="sp"></span>' + (j.star ? '<span class="star">' + E.star(true) + '</span>' : '') + (m ? '<span class="ent-m">' + E.ei(m.e, 22) + '</span>' : '') + '</div><p class="snip">' + snippet(j) + '</p>' + ((j.tags || []).length ? '<div class="tags">' + j.tags.map((x) => '<span class="tag">#' + esc(x) + '</span>').join('') + '</div>' : '') + '</article>';
   };
 
   E.views.journal = {
@@ -36,7 +36,7 @@
         shown.forEach((j) => { if (j.date !== last) { h += '<div class="dsep">' + E.fmt(j.date, { weekday: 'long', month: 'short', day: 'numeric', year: j.date.slice(0, 4) !== E.today().slice(0, 4) ? 'numeric' : undefined }) + '</div>'; last = j.date; } h += entryCard(j); });
         if (all.length > shown.length) h += '<button class="btn ghost block" data-act="jMore">Show more</button>';
       }
-      if (!E.live('journal').length) h += E.empty('📔', 'Your story starts here', 'Write a few lines, log your mood, or try a guided template.', '<button class="btn" data-act="entryNew">Write the first entry</button>');
+      if (!E.live('journal').length) h += E.empty('notebook-pen', 'Your story starts here', 'Write a few lines, log your mood, or try a guided template.', '<button class="btn" data-act="entryNew">Write the first entry</button>');
       return h;
     },
   };
@@ -63,11 +63,11 @@
 
     const body = () => {
       const t = E.JT[j.tpl] || E.JT.free;
-      let h = '<div class="e-top"><input type="date" class="inp slim" id="eDate" value="' + j.date + '" max="' + E.today() + '" aria-label="Date"><button class="chip on" data-act="eTpl">' + t.icon + ' ' + esc(t.name) + ' ▾</button></div>';
+      let h = '<div class="e-top"><input type="date" class="inp slim" id="eDate" value="' + j.date + '" max="' + E.today() + '" aria-label="Date"><button class="chip on" data-act="eTpl">' + E.ei(t.icon) + ' ' + esc(t.name) + ' ' + E.ei('chevron-down') + '</button></div>';
       if (j.prompt) h += '<blockquote class="eprompt">' + esc(j.prompt) + '</blockquote>';
       h += '<div class="lab">Mood</div><div class="moods sm">' + E.MOODS.map((m) => E.moodBtn(m, j.mood, 'eMood')).join('') + '</div>';
-      h += '<div class="lab">Energy</div><div class="seg" id="eEn">' + [1, 2, 3, 4, 5].map((v) => '<button data-act="eEnergy" data-v="' + v + '" class="' + (j.energy === v ? 'on' : '') + '">⚡' + v + '</button>').join('') + '</div>';
-      h += '<div class="lab">What shaped today?</div><div class="chips wrap">' + E.FACTORS.map((f) => '<button class="chip' + ((j.factors || []).includes(f.id) ? ' on' : '') + '" data-act="eFactor" data-v="' + f.id + '">' + f.e + ' ' + f.n + '</button>').join('') + '</div>';
+      h += '<div class="lab">Energy</div><div class="seg" id="eEn">' + [1, 2, 3, 4, 5].map((v) => '<button data-act="eEnergy" data-v="' + v + '" class="' + (j.energy === v ? 'on' : '') + '">' + E.ei('zap') + v + '</button>').join('') + '</div>';
+      h += '<div class="lab">What shaped today?</div><div class="chips wrap">' + E.FACTORS.map((f) => '<button class="chip' + ((j.factors || []).includes(f.id) ? ' on' : '') + '" data-act="eFactor" data-v="' + f.id + '">' + E.ei(f.e) + ' ' + f.n + '</button>').join('') + '</div>';
       t.fields.forEach((f) => { h += '<div class="fld">' + (f.l ? '<label>' + esc(f.l) + '</label>' : '<div class="lab">Your entry</div>') + '<textarea class="ta" data-k="' + f.k + '" rows="' + f.r + '" placeholder="' + esc(f.p) + '">' + esc((j.f && j.f[f.k]) || '') + '</textarea></div>'; });
       h += '<div class="fld"><label>Tags</label><input class="inp" id="eTags" placeholder="work, family, idea (comma separated)" value="' + esc((j.tags || []).join(', ')) + '"></div>';
       return h;
@@ -94,7 +94,7 @@
           else if (a === 'eTpl') { const v = await E.choose('Template', E.JT_ORDER.map((k) => ({ v: k, e: E.JT[k].icon, l: E.JT[k].name, d: E.JT[k].fields.map((f) => f.l).filter(Boolean).slice(0, 3).join(' · ') })), j.tpl); if (v && v !== j.tpl) { j.tpl = v; rebuild(); commit(); } }
           else if (a === 'eMic') { const ta = E.$('.ta:focus', w) || E.$('.ta', w); E.speech.toggle(ta, b); }
           else if (a === 'eMore') {
-            const v = await E.choose('Entry', [{ v: 'star', e: j.star ? '☆' : '★', l: j.star ? 'Remove star' : 'Star this entry' }, { v: 'share', e: '📤', l: 'Share as text' }, { v: 'export', e: '⬇️', l: 'Export as Markdown' }, { v: 'del', e: '🗑️', l: 'Delete entry' }]);
+            const v = await E.choose('Entry', [{ v: 'star', e: 'star', l: j.star ? 'Remove star' : 'Star this entry' }, { v: 'share', e: 'share', l: 'Share as text' }, { v: 'export', e: 'download', l: 'Export as Markdown' }, { v: 'del', e: 'trash-2', l: 'Delete entry' }]);
             if (v === 'star') { j.star = !j.star; commit(); E.toast(j.star ? 'Starred' : 'Unstarred'); }
             else if (v === 'share') E.shareText('Journal ' + j.date, E.entryMd(j));
             else if (v === 'export') E.saveFile('journal-' + j.date + '.md', E.entryMd(j), 'text/markdown');

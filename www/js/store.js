@@ -71,13 +71,13 @@
 
   // ---------- settings & state ----------
   E.DEFAULTS = {
-    name: '', theme: 'auto', accent: '#6c5ce7', font: 1, weekStart: 1, haptics: true, sound: true, lockAfter: 30, autoUpdate: true,
+    name: '', theme: 'auto', accent: '#46b236', font: 1, weekStart: 1, haptics: true, sound: true, lockAfter: 30, autoUpdate: true,
     pomo: { focus: 25, short: 5, long: 15, rounds: 4 },
     rem: { journal: { on: false, t: '21:00' }, morning: { on: false, t: '08:00' }, review: { on: false, t: '18:00' } },
   };
   const merge = (a, b) => { Object.keys(b || {}).forEach((k) => { if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') merge(a[k], b[k]); else a[k] = b[k]; }); return a; };
   E.cfg = JSON.parse(JSON.stringify(E.DEFAULTS));
-  E.loadCfg = () => { const d = S.meta.find((m) => m.id === 'settings'); E.cfg = merge(JSON.parse(JSON.stringify(E.DEFAULTS)), d || {}); E.cfg.id = 'settings'; };
+  E.loadCfg = () => { const d = S.meta.find((m) => m.id === 'settings'); E.cfg = merge(JSON.parse(JSON.stringify(E.DEFAULTS)), d || {}); E.cfg.id = 'settings'; if (E.cfg.accent === '#6c5ce7') E.cfg.accent = E.DEFAULTS.accent; };
   E.saveCfg = () => { E.cfg.id = 'settings'; E.save('meta', E.cfg); };
   E.st = () => S.meta.find((m) => m.id === 'state') || { id: 'state' };
   E.setSt = (patch) => E.save('meta', Object.assign({}, E.st(), patch, { id: 'state' }));
@@ -96,7 +96,7 @@
   E.entryMd = (j) => {
     const t = E.JT[j.tpl] || E.JT.free;
     let md = '# ' + E.fmtLong(j.date) + '\n';
-    md += '_' + t.name + (j.mood ? ' · mood ' + (E.moodOf(j.mood).e) + ' ' + j.mood + '/5' : '') + (j.energy ? ' · energy ' + j.energy + '/5' : '') + '_\n\n';
+    md += '_' + t.name + (j.mood ? ' · mood ' + (E.moodOf(j.mood).n) + ' ' + j.mood + '/5' : '') + (j.energy ? ' · energy ' + j.energy + '/5' : '') + '_\n\n';
     t.fields.forEach((f) => { const v = (j.f && j.f[f.k]) || ''; if (v.trim()) md += (f.l ? '## ' + f.l + '\n' : '') + v.trim() + '\n\n'; });
     if (j.tags && j.tags.length) md += j.tags.map((x) => '#' + x).join(' ') + '\n';
     return md;
@@ -201,7 +201,7 @@
     const st = E.st(); const seen = st.badges || []; const got = E.badges().filter((b) => b.got).map((b) => b.id);
     const fresh = got.filter((id) => !seen.includes(id));
     if (!fresh.length) return;
-    if (st.onboarded && seen.length + fresh.length > 0 && !E._silent) fresh.forEach((id, i) => { const b = E.BADGES.find((x) => x.id === id); setTimeout(() => E.toast('🏅 Badge unlocked: ' + b.n, { ms: 3200 }), 400 + i * 600); });
+    if (st.onboarded && seen.length + fresh.length > 0 && !E._silent) fresh.forEach((id, i) => { const b = E.BADGES.find((x) => x.id === id); setTimeout(() => E.toast('Badge unlocked: ' + b.n, { ms: 3200 }), 400 + i * 600); });
     E.setSt({ badges: got });
   };
 

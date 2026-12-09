@@ -19,12 +19,12 @@
   };
   const card = (n) => {
     const nb = E.get('notebooks', n.nb), tg = noteTags(n).slice(0, 3);
-    return '<article class="card note' + (n.color ? ' tinted' : '') + '" style="' + (n.color ? '--nc:' + n.color : '') + '" data-act="openNote" data-id="' + n.id + '"><div class="n-h"><b>' + esc(n.title || 'Untitled') + '</b>' + (n.pinned ? '<span class="pin">' + ic('pin', 15) + '</span>' : '') + '</div><p class="snip">' + esc(E.mdPlain(n.body).slice(0, E.ui.nView === 'grid' ? 110 : 150)) + '</p><div class="n-f"><span class="muted xs">' + (nb ? nb.e + ' ' + esc(nb.name) + ' · ' : '') + E.ago(n.updatedAt) + '</span>' + (tg.length ? '<span class="tags">' + tg.map((x) => '<span class="tag">#' + esc(x) + '</span>').join('') + '</span>' : '') + '</div>' +
+    return '<article class="card note' + (n.color ? ' tinted' : '') + '" style="' + (n.color ? '--nc:' + n.color : '') + '" data-act="openNote" data-id="' + n.id + '"><div class="n-h"><b>' + esc(n.title || 'Untitled') + '</b>' + (n.pinned ? '<span class="pin">' + ic('pin', 15) + '</span>' : '') + '</div><p class="snip">' + esc(E.mdPlain(n.body).slice(0, E.ui.nView === 'grid' ? 110 : 150)) + '</p><div class="n-f"><span class="muted xs">' + (nb ? E.ei(nb.e) + ' ' + esc(nb.name) + ' · ' : '') + E.ago(n.updatedAt) + '</span>' + (tg.length ? '<span class="tags">' + tg.map((x) => '<span class="tag">#' + esc(x) + '</span>').join('') + '</span>' : '') + '</div>' +
       (n.deletedAt ? '<div class="row"><button class="btn sm ghost" data-act="nRestore" data-id="' + n.id + '">Restore</button><button class="btn sm danger" data-act="nPurge" data-id="' + n.id + '">Delete forever</button></div>' : '') + '</article>';
   };
   const listHtml = () => {
     const ns = filtered();
-    if (!ns.length) return E.ui.nNb === 'trash' ? E.empty('🗑️', 'Trash is empty', 'Deleted notes stay here for 30 days.') : (E.ui.nQ || E.ui.nTag) ? E.empty('🔎', 'No matches', 'Try another search or clear the filter.') : E.empty('🗒️', 'No notes here yet', 'Capture ideas, plans and lessons. Use templates to start faster.', '<button class="btn" data-act="noteNew">New note</button>');
+    if (!ns.length) return E.ui.nNb === 'trash' ? E.empty('trash-2', 'Trash is empty', 'Deleted notes stay here for 30 days.') : (E.ui.nQ || E.ui.nTag) ? E.empty('search', 'No matches', 'Try another search or clear the filter.') : E.empty('sticky-note', 'No notes here yet', 'Capture ideas, plans and lessons. Use templates to start faster.', '<button class="btn" data-act="noteNew">New note</button>');
     return '<div class="' + (E.ui.nView === 'grid' ? 'ngrid' : 'nlist') + '">' + ns.map(card).join('') + '</div>';
   };
 
@@ -36,7 +36,7 @@
       const tagCount = {}; E.live('notes').filter((n) => !n.archived).forEach((n) => noteTags(n).forEach((t) => (tagCount[t] = (tagCount[t] || 0) + 1)));
       const tags = Object.keys(tagCount).sort((a, b) => tagCount[b] - tagCount[a]).slice(0, 14);
       let h = '<div class="searchbar">' + ic('search', 18) + '<input id="nSearch" data-inp="nSearch" placeholder="Search notes" value="' + esc(u.nQ || '') + '" autocomplete="off"></div>';
-      h += '<div class="chips scroll">' + [{ v: 'all', l: 'All' }].concat(nbs.map((n) => ({ v: n.id, l: n.e + ' ' + esc(n.name) + (counts[n.id] ? ' <small>' + counts[n.id] + '</small>' : '') })), [{ v: 'archive', l: '📦 Archive' }, { v: 'trash', l: '🗑️ Trash' }]).map((c) => '<button class="chip' + (u.nNb === c.v ? ' on' : '') + '" data-act="nNb" data-v="' + esc(c.v) + '">' + c.l + '</button>').join('') + '<button class="chip" data-act="nbNew" aria-label="New notebook">＋</button></div>';
+      h += '<div class="chips scroll">' + [{ v: 'all', l: 'All' }].concat(nbs.map((n) => ({ v: n.id, i: n.e, l: esc(n.name) + (counts[n.id] ? ' <small>' + counts[n.id] + '</small>' : '') })), [{ v: 'archive', i: 'archive', l: 'Archive' }, { v: 'trash', i: 'trash-2', l: 'Trash' }]).map((c) => '<button class="chip' + (u.nNb === c.v ? ' on' : '') + '" data-act="nNb" data-v="' + esc(c.v) + '">' + c.l + '</button>').join('') + '<button class="chip" data-act="nbNew" aria-label="New notebook">＋</button></div>';
       if (tags.length) h += '<div class="chips scroll sm2">' + tags.map((t) => '<button class="chip tg' + (u.nTag === t ? ' on' : '') + '" data-act="nTag" data-v="' + esc(t) + '">#' + esc(t) + '</button>').join('') + '</div>';
       h += '<div class="tools"><button class="chip" data-act="nSort">Sort: ' + ({ updated: 'Recent', created: 'Created', title: 'A–Z' })[u.nSort] + '</button><button class="ib" data-act="nView" aria-label="Toggle layout">' + (u.nView === 'grid' ? ic('list', 20) : ic('notes', 20)) + '</button></div>';
       h += '<div id="nList">' + listHtml() + '</div>';
@@ -52,11 +52,11 @@
   E.act.nTag = (el) => { E.ui.nTag = E.ui.nTag === el.dataset.v ? '' : el.dataset.v; E.render(); };
   E.act.nView = () => { E.ui.nView = E.ui.nView === 'grid' ? 'list' : 'grid'; E.render(); };
   E.act.nSort = async () => { const v = await E.choose('Sort notes by', [{ v: 'updated', l: 'Recently edited' }, { v: 'created', l: 'Date created' }, { v: 'title', l: 'Title A–Z' }], E.ui.nSort); if (v) { E.ui.nSort = v; E.render(); } };
-  E.act.nbNew = async () => { const n = await E.ask('New notebook', '', { ph: 'e.g. Work, Reading list' }); if (n) { const nb = E.add('notebooks', { name: n, e: '📓' }); E.ui.nNb = nb.id; E.render(); } };
+  E.act.nbNew = async () => { const n = await E.ask('New notebook', '', { ph: 'e.g. Work, Reading list' }); if (n) { const nb = E.add('notebooks', { name: n, e: 'notebook' }); E.ui.nNb = nb.id; E.render(); } };
   E.manageNb = async (id) => {
-    const nb = E.get('notebooks', id); const v = await E.choose(nb.name, [{ v: 'ren', e: '✏️', l: 'Rename' }, { v: 'emoji', e: '🙂', l: 'Change emoji' }, { v: 'del', e: '🗑️', l: 'Delete notebook', d: 'Notes move to Inbox' }]);
+    const nb = E.get('notebooks', id); const v = await E.choose(nb.name, [{ v: 'ren', e: 'pencil', l: 'Rename' }, { v: 'emoji', e: 'smile', l: 'Change icon' }, { v: 'del', e: 'trash-2', l: 'Delete notebook', d: 'Notes move to Inbox' }]);
     if (v === 'ren') { const n = await E.ask('Rename notebook', nb.name); if (n) { nb.name = n; E.save('notebooks', nb); } }
-    else if (v === 'emoji') { const n = await E.ask('Emoji', nb.e, { ph: '📓' }); if (n) { nb.e = Array.from(n)[0]; E.save('notebooks', nb); } }
+    else if (v === 'emoji') { const n = await E.pickIcon(nb.e); if (n) { nb.e = n; E.save('notebooks', nb); } }
     else if (v === 'del') { if (await E.confirm('Delete notebook "' + nb.name + '"? Its notes move to Inbox.', { ok: 'Delete', danger: true })) { S.notes.filter((n) => n.nb === id).forEach((n) => { n.nb = 'nb_inbox'; E.save('notes', n); }); E.del('notebooks', id); E.ui.nNb = 'all'; E.render(); } }
   };
   E.act.noteNew = async () => {
@@ -95,7 +95,7 @@
 
     const meta = () => {
       const nb = E.get('notebooks', n.nb); const own = n.tags || [];
-      return '<button class="chip" data-act="enNb">' + (nb ? nb.e + ' ' + esc(nb.name) : '📥 Inbox') + ' ▾</button>' + own.map((t) => '<span class="chip on">#' + esc(t) + ' <b data-act="enTagDel" data-t="' + esc(t) + '" aria-label="Remove tag">×</b></span>').join('') + '<button class="chip" data-act="enTag">＋ tag</button>';
+      return '<button class="chip" data-act="enNb">' + (nb ? E.ei(nb.e) + ' ' + esc(nb.name) : E.ei('inbox') + ' Inbox') + ' ' + E.ei('chevron-down') + '</button>' + own.map((t) => '<span class="chip on">#' + esc(t) + ' <b data-act="enTagDel" data-t="' + esc(t) + '" aria-label="Remove tag">×</b></span>').join('') + '<button class="chip" data-act="enTag">＋ tag</button>';
     };
     const back = () => {
       const t = (n.title || '').trim().toLowerCase(); if (!t) return '';
@@ -146,7 +146,7 @@
           else if (k === 'notes') {
             const others = E.live('notes').filter((x) => x.id !== n.id && x.title);
             if (!others.length) return E.toast('Create another titled note first');
-            const v = await E.choose('Link to a note', others.slice(0, 40).map((x) => ({ v: x.id, e: '🗒️', l: x.title })));
+            const v = await E.choose('Link to a note', others.slice(0, 40).map((x) => ({ v: x.id, e: 'sticky-note', l: x.title })));
             if (v) { const t = E.get('notes', v).title; const s = ta.selectionStart; ta.setRangeText('[[' + t + ']]', s, ta.selectionEnd, 'end'); ta.focus(); ta.dispatchEvent(new Event('input', { bubbles: true })); }
           }
         });
@@ -162,8 +162,8 @@
           else if (a === 'enTagDel') { n.tags = (n.tags || []).filter((x) => x !== b.dataset.t); E.$('#nMeta', w).innerHTML = meta(); edit(); }
           else if (a === 'openNoteRepl') { commit.flush(); const id2 = b.dataset.id; dead = true; E.closeLayer(); setTimeout(() => E.openNote(id2), 260); }
           else if (a === 'enMore') {
-            const v = await E.choose('Note', [{ v: 'color', e: '🎨', l: 'Colour' }, { v: 'arch', e: '📦', l: n.archived ? 'Unarchive' : 'Archive' }, { v: 'dup', e: '📑', l: 'Duplicate' }, { v: 'share', e: '📤', l: 'Share as text' }, { v: 'exp', e: '⬇️', l: 'Export as Markdown' }, { v: 'del', e: '🗑️', l: 'Move to trash' }]);
-            if (v === 'color') { const c = await E.choose('Note colour', E.NOTE_COLORS.map((c2) => ({ v: c2 || 'none', e: c2 ? '<span class="dotc" style="background:' + c2 + '"></span>' : '⚪', l: c2 ? c2 : 'None' })), n.color || 'none'); if (c) { n.color = c === 'none' ? '' : c; edit(); } }
+            const v = await E.choose('Note', [{ v: 'color', e: 'palette', l: 'Colour' }, { v: 'arch', e: 'archive', l: n.archived ? 'Unarchive' : 'Archive' }, { v: 'dup', e: 'copy', l: 'Duplicate' }, { v: 'share', e: 'share', l: 'Share as text' }, { v: 'exp', e: 'download', l: 'Export as Markdown' }, { v: 'del', e: 'trash-2', l: 'Move to trash' }]);
+            if (v === 'color') { const c = await E.choose('Note colour', E.NOTE_COLORS.map((c2) => ({ v: c2 || 'none', e: c2 ? '<span class="dotc" style="background:' + c2 + '"></span>' : 'circle', l: c2 ? c2 : 'None' })), n.color || 'none'); if (c) { n.color = c === 'none' ? '' : c; edit(); } }
             else if (v === 'arch') { n.archived = !n.archived; commit.flush(); E.toast(n.archived ? 'Archived' : 'Unarchived'); }
             else if (v === 'dup') { commit.flush(); E.add('notes', Object.assign({}, n, { id: E.uid(), title: (n.title || 'Untitled') + ' (copy)', createdAt: Date.now(), pinned: false })); E.toast('Duplicated'); }
             else if (v === 'share') E.shareText(n.title || 'Note', (n.title ? n.title + '\n\n' : '') + n.body);
